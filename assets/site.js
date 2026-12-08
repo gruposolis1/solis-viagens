@@ -130,6 +130,7 @@
       else if (el.type === 'radio') msg = form.querySelector(`[name="${el.name}"]:checked`) ? '' : 'Escolha uma opção.';
       else if (!el.value.trim()) msg = 'Preencha este campo.';
       else if (el.type === 'tel' && el.value.replace(/\D/g, '').length < 10) msg = 'Informe o número com DDD.';
+      else if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value.trim())) msg = 'Informe um e-mail válido.';
       setError(el, msg);
       if (msg && !first) first = el;
     });
@@ -157,8 +158,11 @@
       else v = el.value.trim();
       if (v) lines.push(`${el.dataset.label}: ${v}`);
     });
+    const ofertas = !!(form.elements.ofertas && form.elements.ofertas.checked);
+    if (ofertas) lines.push('Aceito receber ofertas por e-mail');
     window.open(waUrl(lines.join('\n')), '_blank', 'noopener');
-    document.dispatchEvent(new CustomEvent('solis:lead'));
+    const email = form.elements.email ? form.elements.email.value.trim() : '';
+    document.dispatchEvent(new CustomEvent('solis:lead', { detail: { email: email, ofertas: ofertas } }));
     form.querySelector('.form-note').textContent = 'Abrimos o WhatsApp com a sua mensagem. É só tocar em enviar.';
   });
 })();

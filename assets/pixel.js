@@ -100,8 +100,13 @@
   document.querySelectorAll('[data-cookies]').forEach(function (b) {
     b.addEventListener('click', function () { abrir(true); });
   });
-  document.addEventListener('solis:lead', function () {
-    if (ativo) fbq('track', 'Lead', { content_name: 'Orçamento ' + origem });
+  document.addEventListener('solis:lead', function (e) {
+    if (!ativo) return;
+    // Correspondência avançada: só quando a pessoa marcou que quer receber ofertas. O e-mail
+    // vai para a Meta com hash (o próprio pixel aplica SHA-256), para montar públicos de remarketing.
+    var d = (e && e.detail) || {};
+    if (d.ofertas && d.email) fbq('init', PIXEL_ID, { em: d.email.toLowerCase() });
+    fbq('track', 'Lead', { content_name: 'Orçamento ' + origem });
   });
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-wa]');
